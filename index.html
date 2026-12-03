@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Destination Pages by Market</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="data.js"></script>
+<style>
+:root{--fg:#1f2328;--muted:#646b73;--bg:#fafaf8;--panel:#fff;--line:#e3e3df;--c-est:#3b6fb6;--c-new:#e07b39;--grid:#ececea;--radius:10px}
+@media (prefers-color-scheme:dark){:root{--fg:#ececea;--muted:#a3a7ad;--bg:#18191b;--panel:#222326;--line:#36383c;--grid:#2e3034;--c-est:#6f9be0;--c-new:#f0955a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:28px}
+h1{font:400 30px/1.2 Georgia,"Times New Roman",serif;margin:0}
+.sub{color:var(--muted);font-size:12px;margin:4px 0 0}
+.lead{max-width:76ch;margin:12px 0 0;font-size:15px}
+.lead b{font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+select,button{font:inherit;font-size:13px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:170px}
+button{min-width:0;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{margin:0;font-size:12px;font-weight:600;color:var(--muted)}
+.big{display:block;font:400 28px/1.2 Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin:4px 0 0;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
+h2{font-size:17px;font-weight:600;margin:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:6px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;min-height:200px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-size:12px;fill:var(--muted)}
+.chart .val{fill:var(--fg);font-variant-numeric:tabular-nums}
+.chart .gridl line{stroke:var(--grid)}.chart .gridl path{display:none}
+.hit{cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:8px;padding:6px 10px;font-size:12px;white-space:nowrap;z-index:5}
+.tip span{color:var(--muted)}
+.empty{color:var(--muted);font-size:12px}
+.tablewrap{overflow:auto;max-height:600px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;cursor:pointer;user-select:none}
+th[aria-sort=descending]::after{content:" ↓"}th[aria-sort=ascending]::after{content:" ↑"}
+td.n,th.n{text-align:right}
+td a{color:inherit}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+.badge.new{background:var(--c-new);border-color:transparent;color:#fff}
+details{font-size:12px;color:var(--muted)}summary{cursor:pointer;color:var(--fg)}details li{margin:4px 0}
+.dl{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Destination pages by market</h1>
+    <p class="sub">gostudyin.com · <span id="period"></span> · Google Analytics 4 (Master property) · Data updated <span id="updated"></span></p>
+    <p class="lead">New destination pages brought in <b id="t-share"></b> of destination-page sessions and <b id="t-conv"></b> conversions, converting at <b id="t-newrate"></b> against <b id="t-estrate"></b> for established pages. <b id="t-top"></b> is the largest market in view.</p>
+  </header>
+
+  <div class="filters">
+    <label>Market<select id="f-market"></select></label>
+    <label>Page type<select id="f-ptype">
+      <option value="">All pages</option>
+      <option value="New destination page">New destination pages</option>
+      <option value="Established page">Established pages</option>
+    </select></label>
+    <label>Destination<select id="f-dest"></select></label>
+    <button id="reset" type="button">Clear filters</button>
+    <button id="csv" type="button">Download CSV</button>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><h3>Sessions</h3><span class="big" id="k-sessions"></span><p class="note">Sessions that started on a destination page, across <span id="k-pages"></span> pages</p></div>
+    <div class="card"><h3>Total users</h3><span class="big" id="k-users"></span><p class="note"><span id="k-newusers"></span> new users · summed per page</p></div>
+    <div class="card"><h3>Engagement rate</h3><span class="big" id="k-eng"></span><p class="note"><span id="k-engaged"></span> engaged sessions</p></div>
+    <div class="card"><h3>Conversions</h3><span class="big" id="k-conv"></span><p class="note">Free consultation <span id="k-fc"></span> · Event registration <span id="k-er"></span></p></div>
+    <div class="card"><h3>Conversion rate</h3><span class="big" id="k-rate"></span><p class="note">Conversions per session</p></div>
+  </div>
+
+  <div class="grid2">
+    <section>
+      <h2>Sessions by market</h2>
+      <p class="note">Top 15 markets. Click a bar to filter to that market.</p>
+      <div class="legend"><span><i style="background:var(--c-new)"></i>New destination pages</span><span><i style="background:var(--c-est)"></i>Established pages</span></div>
+      <div class="chart" id="c-market"></div>
+    </section>
+    <section>
+      <h2>Sessions by destination</h2>
+      <p class="note">Click a bar to filter to that destination.</p>
+      <div class="legend"><span><i style="background:var(--c-new)"></i>New destination</span><span><i style="background:var(--c-est)"></i>Established destination</span></div>
+      <div class="chart" id="c-dest"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Monthly sessions, new vs established</h2>
+    <p class="note">Market pages only (excludes the global /study-in-… pages), all markets. Not affected by the filters.</p>
+    <div class="legend"><span><i style="background:var(--c-new)"></i>New destination pages</span><span><i style="background:var(--c-est)"></i>Established pages</span></div>
+    <div class="chart" id="c-trend"></div>
+  </section>
+
+  <section>
+    <h2>All destination pages</h2>
+    <p class="note">Click a column heading to sort.</p>
+    <div class="tablewrap"><table>
+      <thead><tr>
+        <th data-f="market">Market</th><th data-f="destination">Destination</th><th data-f="page_type">Type</th><th data-f="page">Page</th>
+        <th data-f="sessions" class="n" aria-sort="descending">Sessions</th><th data-f="total_users" class="n">Users</th><th data-f="new_users" class="n">New users</th>
+        <th data-f="engagement_rate" class="n">Engagement</th><th data-f="fc_submissions" class="n">FC</th><th data-f="er_submissions" class="n">ER</th>
+        <th data-f="conversions" class="n">Conversions</th><th data-f="conv_rate" class="n">Conv. rate</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <details>
+    <summary>How these numbers are defined</summary>
+    <ul>
+      <li><b>Destination page</b>: a gostudyin.com page at /{market}/study-in-{destination}/, plus the global /study-in-{destination}/ pages, shown as the market "Global (no market)".</li>
+      <li><b>New destination pages</b>: Germany, France, Singapore, Malaysia, South Korea, Netherlands, Spain, Italy and China, which began getting traffic in April–May 2026. <b>Established</b>: UK, Australia, USA, Canada, Ireland, New Zealand and Dubai.</li>
+      <li><b>Sessions</b>, <b>users</b> and <b>new users</b> are for sessions whose landing page was the destination page. <b>Engagement rate</b> is engaged sessions ÷ sessions.</li>
+      <li><b>Conversions</b> are GA4 key events FC_form_submission (free consultation) plus ER_form_submission (event registration), credited to the page the session started on.</li>
+      <li>User totals add up page by page, so someone who landed on two pages counts twice. Some pages show far fewer users than sessions (for example /india/study-in-australia/), which usually means cookieless consent-mode hits or bot traffic, so treat user counts on those pages with caution.</li>
+      <li>Pages with fewer than 3 sessions, and misspelled or test URLs, are left out.</li>
+      <li><b>Impressions are not shown</b>: they come from Google Search Console, which is not linked to this GA4 property.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  const D = window.DASH_DATA;
+  const fmt = d3.format(','), pct = d3.format('.1%'), pct2 = d3.format('.2%');
+  const NEW = 'New destination page';
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const $ = (id) => document.getElementById(id);
+  const state = { market: '', ptype: '', dest: '', sort: { f: 'sessions', dir: -1 } };
+
+  // restore filters from URL hash so links can be shared
+  new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in state && k !== 'sort') state[k] = v; });
+
+  $('period').textContent = D.period;
+  $('updated').textContent = d3.utcFormat('%-d %b %Y')(new Date(D.updated + 'T00:00:00Z'));
+
+  const pages = D.pages.map((r) => ({ ...r, engagement_rate: r.sessions ? r.engaged_sessions / r.sessions : 0, conv_rate: r.sessions ? r.conversions / r.sessions : 0 }));
+
+  // filter options
+  const mTot = d3.rollup(pages, (v) => d3.sum(v, (d) => d.sessions), (d) => d.market);
+  const markets = [...mTot.keys()].sort((a, b) => mTot.get(b) - mTot.get(a));
+  $('f-market').replaceChildren(new Option('All markets', ''), ...markets.map((m) => new Option(m, m)));
+  const dests = [...new Set(pages.map((d) => d.destination))].sort();
+  $('f-dest').replaceChildren(new Option('All destinations', ''), ...dests.map((m) => new Option(m, m)));
+
+  const set = (k, v) => { state[k] = v || ''; render(); };
+  $('f-market').onchange = (e) => set('market', e.target.value);
+  $('f-ptype').onchange = (e) => set('ptype', e.target.value);
+  $('f-dest').onchange = (e) => set('dest', e.target.value);
+  $('reset').onclick = () => { state.market = state.ptype = state.dest = ''; render(); };
+
+  const match = (r, skip) => (skip === 'market' || !state.market || r.market === state.market) && (skip === 'ptype' || !state.ptype || r.page_type === state.ptype) && (skip === 'dest' || !state.dest || r.destination === state.dest);
+
+  function group(rows, key) {
+    const m = new Map();
+    rows.forEach((r) => {
+      const o = m.get(r[key]) || { key: r[key], page_type: r.page_type, sessions: 0, new_s: 0, est_s: 0, conversions: 0, n: 0 };
+      o.sessions += r.sessions; o.conversions += r.conversions; o.n += 1;
+      if (r.page_type === NEW) o.new_s += r.sessions; else o.est_s += r.sessions;
+      m.set(r[key], o);
+    });
+    return [...m.values()].map((o) => ({ ...o, conv_rate: o.sessions ? o.conversions / o.sessions : 0 })).sort((a, b) => b.sessions - a.sessions);
+  }
+
+  function tipFor(el) { let t = el.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.append(t); } return t; }
+  function showTip(el, t, ev, lines) {
+    t.replaceChildren(...lines.map(([a, b], i) => { const d = document.createElement('div'); if (!i) { d.textContent = a; d.style.fontWeight = 600; } else { const s = document.createElement('span'); s.textContent = a + ' '; d.append(s, b); } return d; }));
+    t.hidden = false;
+    const [x, y] = d3.pointer(ev, el);
+    t.style.left = Math.max(0, Math.min(el.clientWidth - t.offsetWidth, x + 12)) + 'px'; t.style.top = (y + 14) + 'px';
+  }
+
+  function bars(el, data, o) {
+    el.replaceChildren();
+    if (!data.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No pages match these filters.'; el.append(p); return; }
+    data = data.slice(0, o.max);
+    const W = el.clientWidth || 600, rh = 26;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', o.label);
+    let lw = 0; const pr = svg.append('g'); data.forEach((d) => { lw = Math.max(lw, pr.append('text').text(d.key).node().getComputedTextLength()); }); pr.remove();
+    const ml = Math.min(lw + 10, W * 0.42), mr = 64; svg.attr('height', data.length * rh + 4);
+    const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.sessions) || 1]).range([0, Math.max(10, W - ml - mr)]);
+    const tip = tipFor(el);
+    const g = svg.selectAll('g').data(data).join('g').attr('transform', (d, i) => `translate(0,${i * rh})`);
+    g.append('text').attr('x', ml - 8).attr('y', rh / 2).attr('dy', '.35em').attr('text-anchor', 'end').text((d) => d.key);
+    o.segs(d3).forEach((s) => {
+      g.append('rect').attr('x', (d) => ml + x(s.x0(d))).attr('y', 4).attr('height', rh - 8).attr('width', (d) => Math.max(0, x(s.v(d))))
+        .attr('fill', s.color).attr('opacity', (d) => (o.sel && d.key !== o.sel ? 0.35 : 1));
+    });
+    g.append('text').attr('class', 'val').attr('y', rh / 2).attr('dy', '.35em').attr('x', (d) => ml + x(d.sessions) + 6).text((d) => fmt(d.sessions));
+    g.append('rect').attr('class', 'hit').attr('width', W).attr('height', rh).attr('fill', 'transparent')
+      .on('mousemove', (ev, d) => showTip(el, tip, ev, o.tip(d))).on('mouseleave', () => { tip.hidden = true; })
+      .on('click', (ev, d) => o.click(d));
+  }
+
+  function trend() {
+    const el = $('c-trend'); el.replaceChildren();
+    const rows = D.trend.map((r) => ({ ...r, date: new Date(r.month + '-01T00:00:00Z') }));
+    const W = el.clientWidth || 600, H = 240, m = { t: 12, r: 16, b: 28, l: 48 };
+    const x = d3.scalePoint().domain(rows.map((r) => r.month)).range([m.l, W - m.r]).padding(0.3);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.new, r.established)) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Monthly sessions on new versus established market destination pages');
+    svg.append('g').attr('class', 'gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('~s'))).call((g) => g.selectAll('text').attr('x', -6));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickFormat((k) => d3.utcFormat('%b')(new Date(k + '-01T00:00:00Z')))).call((g) => g.select('.domain').attr('stroke', css('--line'))).call((g) => g.selectAll('text').attr('dy', '1.2em'));
+    [['established', css('--c-est')], ['new', css('--c-new')]].forEach(([k, c]) => {
+      svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', c).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.month)).y((r) => y(r[k])));
+      svg.selectAll(null).data(rows).join('circle').attr('cx', (r) => x(r.month)).attr('cy', (r) => y(r[k])).attr('r', 3.5).attr('fill', c);
+    });
+    const tip = tipFor(el), step = rows.length > 1 ? x(rows[1].month) - x(rows[0].month) : W;
+    svg.selectAll(null).data(rows).join('rect').attr('x', (r) => x(r.month) - step / 2).attr('width', step).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('mousemove', (ev, r) => showTip(el, tip, ev, [[d3.utcFormat('%B %Y')(r.date)], ['New destination', fmt(r.new)], ['Established', fmt(r.established)]])).on('mouseleave', () => { tip.hidden = true; });
+  }
+
+  let filtered = [];
+  function render() {
+    $('f-market').value = state.market; $('f-ptype').value = state.ptype; $('f-dest').value = state.dest;
+    const h = new URLSearchParams(); ['market', 'ptype', 'dest'].forEach((k) => state[k] && h.set(k, state[k]));
+    history.replaceState(null, '', h.toString() ? '#' + h : location.pathname);
+
+    filtered = pages.filter((r) => match(r));
+    const S = (k) => d3.sum(filtered, (d) => d[k]);
+    const s = S('sessions'), c = S('conversions');
+    $('k-sessions').textContent = fmt(s); $('k-pages').textContent = fmt(filtered.length);
+    $('k-users').textContent = fmt(S('total_users')); $('k-newusers').textContent = fmt(S('new_users'));
+    $('k-eng').textContent = pct(s ? S('engaged_sessions') / s : 0); $('k-engaged').textContent = fmt(S('engaged_sessions'));
+    $('k-conv').textContent = fmt(c); $('k-fc').textContent = fmt(S('fc_submissions')); $('k-er').textContent = fmt(S('er_submissions'));
+    $('k-rate').textContent = pct2(s ? c / s : 0);
+
+    // takeaway (filtered by market and destination)
+    const mixRows = pages.filter((r) => match(r, 'ptype'));
+    const tot = d3.sum(mixRows, (d) => d.sessions);
+    const part = (t) => { const g = mixRows.filter((r) => r.page_type === t); const ss = d3.sum(g, (d) => d.sessions), cc = d3.sum(g, (d) => d.conversions); return { ss, cc, rate: ss ? cc / ss : 0 }; };
+    const n = part(NEW), e = part('Established page');
+    $('t-share').textContent = pct(tot ? n.ss / tot : 0); $('t-conv').textContent = fmt(n.cc);
+    $('t-newrate').textContent = pct2(n.rate); $('t-estrate').textContent = pct2(e.rate);
+    const bm = group(pages.filter((r) => match(r, 'market')), 'market');
+    $('t-top').textContent = bm.length ? bm[0].key : '—';
+
+    const nc = css('--c-new'), ec = css('--c-est');
+    bars($('c-market'), bm, {
+      max: 15, sel: state.market, label: 'Sessions by market, split into new and established pages',
+      segs: () => [{ v: (d) => d.est_s, x0: () => 0, color: ec }, { v: (d) => d.new_s, x0: (d) => d.est_s, color: nc }],
+      tip: (d) => [[d.key], ['Sessions', fmt(d.sessions)], ['New pages', fmt(d.new_s)], ['Established', fmt(d.est_s)], ['Conversions', fmt(d.conversions)], ['Conv. rate', pct2(d.conv_rate)]],
+      click: (d) => set('market', state.market === d.key ? '' : d.key)
+    });
+    bars($('c-dest'), group(pages.filter((r) => match(r, 'dest')), 'destination'), {
+      max: 20, sel: state.dest, label: 'Sessions by destination',
+      segs: () => [{ v: (d) => d.sessions, x0: () => 0, color: (d) => (d.page_type === NEW ? nc : ec) }],
+      tip: (d) => [[d.key], ['Sessions', fmt(d.sessions)], ['Conversions', fmt(d.conversions)], ['Conv. rate', pct2(d.conv_rate)], ['Market pages', fmt(d.n)]],
+      click: (d) => set('dest', state.dest === d.key ? '' : d.key)
+    });
+    table();
+  }
+
+  function table() {
+    const tb = $('tbody'); tb.replaceChildren();
+    if (!filtered.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 12; td.className = 'empty'; td.textContent = 'No pages match these filters.'; return; }
+    const { f, dir } = state.sort;
+    [...filtered].sort((a, b) => (typeof a[f] === 'number' ? a[f] - b[f] : String(a[f]).localeCompare(String(b[f]))) * dir).forEach((r) => {
+      const tr = tb.insertRow();
+      const td = (v, cls) => { const c = tr.insertCell(); if (cls) c.className = cls; c.textContent = v; return c; };
+      td(r.market); td(r.destination);
+      const b = document.createElement('span'); b.className = 'badge' + (r.page_type === NEW ? ' new' : ''); b.textContent = r.page_type === NEW ? 'New' : 'Established'; td('').append(b);
+      const a = document.createElement('a'); a.href = /^https?:\/\//.test(r.page) ? r.page : '#'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.page.replace(/^https?:\/\/[^/]+/, ''); td('').append(a);
+      td(fmt(r.sessions), 'n'); td(fmt(r.total_users), 'n'); td(fmt(r.new_users), 'n'); td(pct(r.engagement_rate), 'n');
+      td(fmt(r.fc_submissions), 'n'); td(fmt(r.er_submissions), 'n'); td(fmt(r.conversions), 'n'); td(pct2(r.conv_rate), 'n');
+    });
+  }
+  document.querySelectorAll('th[data-f]').forEach((th) => th.addEventListener('click', () => {
+    const f = th.dataset.f;
+    state.sort = { f, dir: state.sort.f === f ? -state.sort.dir : (['market', 'destination', 'page_type', 'page'].includes(f) ? 1 : -1) };
+    document.querySelectorAll('th[data-f]').forEach((h) => h.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', state.sort.dir === 1 ? 'ascending' : 'descending');
+    table();
+  }));
+
+  $('csv').onclick = () => {
+    const cols = ['market', 'destination', 'page_type', 'page', 'sessions', 'total_users', 'new_users', 'engaged_sessions', 'engagement_rate', 'fc_submissions', 'er_submissions', 'conversions', 'conv_rate'];
+    const esc = (v) => (/[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
+    const txt = [cols.join(',')].concat(filtered.map((r) => cols.map((c) => esc(typeof r[c] === 'number' && c.endsWith('rate') ? r[c].toFixed(4) : r[c])).join(','))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'destination_pages.csv'; a.click();
+  };
+
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { render(); trend(); }, 150); });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { render(); trend(); });
+  render(); trend();
+})();
+</script>
+</body>
+</html>
