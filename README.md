@@ -4,8 +4,10 @@ Interactive dashboard of gostudyin.com destination pages (`/{market}/study-in-{d
 
 - `index.html` — the dashboard page (filters, charts, sortable table, CSV download)
 - `data.js` — the data the page reads. Replace this file to update the numbers.
-- `destination_pages.csv` — the same page-level data as a CSV
+- `destination_pages.csv` — page-level totals for both periods as a CSV
 
-Period: 1 Jun – 30 Nov 2026. Snapshot pulled 3 Dec 2026.
+Period: Jun–Nov 2026 compared year over year with Jun–Nov 2025 (plus Mar–May 2026 for the new-page launch tracker). Snapshot pulled 3 Dec 2026.
+
+`scripts/build_exec.py` rebuilds `data.js` (including the executive summary) from a GA4 export of landing page × month.
 
 Published with GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
