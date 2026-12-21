@@ -85,7 +85,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
 <header class="hero"><div class="in">
   <div class="eyebrow">gostudyin.com · Destination pages</div>
   <h1>Destination Pages Performance</h1>
-  <div class="meta"><span id="m-cur"></span> vs <span id="m-prev"></span> (year over year) · Google Analytics 4 · Data updated <span id="m-upd"></span></div>
+  <div class="meta"><span id="m-cur"></span> vs <span id="m-prev"></span> (year over year) · Google Analytics 4 · Data to <span id="m-asof"></span> · updated <span id="m-upd"></span></div>
 </div></header>
 
 <div class="wrap">
@@ -127,7 +127,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
 
   <section class="panel" id="yoy">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
-      <div><h2>Month by month, 2026 vs 2025</h2><p class="sub">Each month compared with the same month a year earlier.</p></div>
+      <div><h2>Month by month, this year vs last year</h2><p class="sub">Each month compared with the same month a year earlier.</p></div>
       <div class="seg" id="yoy-metric">
         <button type="button" data-m="sessions" aria-pressed="true">Sessions</button>
         <button type="button" data-m="conversions" aria-pressed="false">Conversions</button>
@@ -153,14 +153,14 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
 
   <div class="row2">
     <section class="panel" id="dest">
-      <h2>Destinations, 2026 vs 2025</h2>
+      <h2>Destinations, this year vs last year</h2>
       <p class="sub">Sessions this period; the dark tick marks last year. Click a bar to filter.</p>
       <div class="legend"><span><i style="background:var(--c-est)"></i>Established</span><span><i style="background:var(--c-new)"></i>New destination</span><span><i class="tick"></i>Last year</span></div>
       <div class="chart" id="c-dest"></div>
     </section>
     <section class="panel" id="mix">
       <h2>New vs established pages</h2>
-      <p class="sub">Monthly sessions in 2026 by page type (all destination pages in view). December is 1–20 Dec only.</p>
+      <p class="sub">Monthly sessions by page type since March 2026 (all destination pages in view). The latest month is month to date.</p>
       <div class="legend"><span><i style="background:var(--c-new)"></i>New destination pages</span><span><i style="background:var(--c-est)"></i>Established pages</span></div>
       <div class="chart" id="c-mix"></div>
     </section>
@@ -168,7 +168,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
 
   <section class="panel" id="launch">
     <h2>New destination page launch tracker</h2>
-    <p class="sub">Monthly sessions that started on each new destination page since launch (Mar 2026 – 20 Dec 2026; December is month to date), with conversions over the reporting period. Darker cells mean more sessions. Benchmark: established pages convert at <b id="bench"></b> in the same view.</p>
+    <p class="sub">Monthly sessions that started on each new destination page since launch (from March 2026; the latest month is month to date), with conversions over the reporting period. Darker cells mean more sessions. Benchmark: established pages convert at <b id="bench"></b> in the same view.</p>
     <div class="tablewrap tall"><table class="heat" id="t-launch"></table></div>
   </section>
 
@@ -190,7 +190,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
       <li><b>New destination pages</b>: Germany, France, Singapore, Malaysia, South Korea, Netherlands, Spain, Italy and China, live since March–May 2026, so they have no 2025 baseline. <b>Established</b>: UK, Australia, USA, Canada, Ireland, New Zealand and Dubai.</li>
       <li><b>Sessions</b>, <b>users</b> and <b>new users</b> count sessions whose landing page was the destination page. <b>Engagement rate</b> is engaged sessions ÷ sessions.</li>
       <li><b>Conversions</b> are GA4 key events FC_form_submission (free consultation) plus ER_form_submission (event registration), credited to the page the session started on.</li>
-      <li><b>YoY</b> compares each month with the same month of the previous year (Jun–Nov 2026 vs Jun–Nov 2025).</li>
+      <li><b>YoY</b> compares each month with the same month of the previous year (the six most recent complete months against the same months a year earlier).</li>
       <li>User counts add up page by page and month by month, so a person who visited in two months or on two pages counts more than once. Some pages show far fewer users than sessions, which usually means cookieless consent-mode visits or bot traffic.</li>
       <li>Misspelled and test URLs are excluded. Impressions are not shown: Google Search Console is not linked to this GA4 property.</li>
     </ul>
@@ -207,6 +207,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
   const $ = (id) => document.getElementById(id);
   const CUR = D.current.months, PREV = D.previous.months, LAUNCH = D.launchMonths;
   const curSet = new Set(CUR), prevSet = new Set(PREV);
+  const yC = D.current.label.split(' ').pop(), yP = D.previous.label.split(' ').pop();
   const PARTIAL = D.partial || {};
   const mLabel = (m) => PARTIAL[m] || d3.utcFormat('%b')(new Date(m + '-01T00:00:00Z'));
   const mLong = (m) => d3.utcFormat('%B %Y')(new Date(m + '-01T00:00:00Z'));
@@ -221,6 +222,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
   $('lg-cur').textContent = D.current.label.split(' ').pop(); $('lg-prev').textContent = D.previous.label.split(' ').pop();
   const upd = d3.utcFormat('%-d %B %Y')(new Date(D.updated + 'T00:00:00Z'));
   $('m-upd').textContent = upd; $('f-upd').textContent = upd;
+  $('m-asof').textContent = d3.utcFormat('%-d %B %Y')(new Date((D.asOf || D.updated) + 'T00:00:00Z'));
   $('findings').replaceChildren(...D.findings.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
 
   // filter options
@@ -315,7 +317,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     if (W > 560) g.append('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', x1('c') + x1.bandwidth() / 2).attr('y', (d) => y(d.c[k]) - 5).text((d) => k === 'conv_rate' ? '' : yoyText(d.c[k], d.p[k]))
       .attr('fill', (d) => css(d.c[k] >= d.p[k] ? '--good' : '--bad')).style('fill', (d) => (d.p[k] ? css(d.c[k] >= d.p[k] ? '--good' : '--bad') : css('--muted'))).style('font-weight', 600);
     g.append('rect').attr('width', x0.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-      .on('mousemove', (ev, d) => showTip(el, tip, ev, [[d.lab + ' 2026 vs 2025'], ['2026', f(d.c[k])], ['2025', f(d.p[k])], ['Change', k === 'conv_rate' ? ((d.c[k] - d.p[k]) * 100).toFixed(2) + ' pts' : yoyText(d.c[k], d.p[k])]]))
+      .on('mousemove', (ev, d) => showTip(el, tip, ev, [[d.lab + ' ' + yC + ' vs ' + yP], [yC, f(d.c[k])], [yP, f(d.p[k])], ['Change', k === 'conv_rate' ? ((d.c[k] - d.p[k]) * 100).toFixed(2) + ' pts' : yoyText(d.c[k], d.p[k])]]))
       .on('mouseleave', () => { tip.hidden = true; });
     // table
     const t = $('t-yoy'); t.replaceChildren();
@@ -323,11 +325,11 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     const tb = t.createTBody();
     const tc = sum(inView.filter((r) => curSet.has(r.month))), tp = sum(inView.filter((r) => prevSet.has(r.month)));
     const lines = [
-      ['Sessions 2026', cur.map((d) => fmt(d.sessions)), fmt(tc.s)], ['Sessions 2025', prev.map((d) => fmt(d.sessions)), fmt(tp.s)],
+      ['Sessions ' + yC, cur.map((d) => fmt(d.sessions)), fmt(tc.s)], ['Sessions ' + yP, prev.map((d) => fmt(d.sessions)), fmt(tp.s)],
       ['Sessions YoY', cur.map((d, i) => [yoyText(d.sessions, prev[i].sessions), yoyClass(d.sessions, prev[i].sessions)]), [yoyText(tc.s, tp.s), yoyClass(tc.s, tp.s)]],
-      ['Conversions 2026', cur.map((d) => fmt(d.conversions)), fmt(tc.c)], ['Conversions 2025', prev.map((d) => fmt(d.conversions)), fmt(tp.c)],
+      ['Conversions ' + yC, cur.map((d) => fmt(d.conversions)), fmt(tc.c)], ['Conversions ' + yP, prev.map((d) => fmt(d.conversions)), fmt(tp.c)],
       ['Conversions YoY', cur.map((d, i) => [yoyText(d.conversions, prev[i].conversions), yoyClass(d.conversions, prev[i].conversions)]), [yoyText(tc.c, tp.c), yoyClass(tc.c, tp.c)]],
-      ['Conv. rate 2026', cur.map((d) => pct2(d.conv_rate)), pct2(tc.s ? tc.c / tc.s : 0)], ['Conv. rate 2025', prev.map((d) => pct2(d.conv_rate)), pct2(tp.s ? tp.c / tp.s : 0)],
+      ['Conv. rate ' + yC, cur.map((d) => pct2(d.conv_rate)), pct2(tc.s ? tc.c / tc.s : 0)], ['Conv. rate ' + yP, prev.map((d) => pct2(d.conv_rate)), pct2(tp.s ? tp.c / tp.s : 0)],
     ];
     lines.forEach(([lab, vals, tot]) => {
       const tr = tb.insertRow(); const th = tr.insertCell(); th.textContent = lab; th.style.fontWeight = 600;
@@ -395,7 +397,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     gg.filter((d) => d.ps >= 100).append('rect').attr('x', (d) => ml + x(d.ps) - 1.5).attr('y', 2).attr('width', 3).attr('height', rh - 4).attr('fill', css('--fg'));
     gg.append('text').attr('class', 'val').attr('y', rh / 2).attr('dy', '.35em').attr('x', (d) => ml + Math.max(x(d.s), x(d.ps)) + 6).text((d) => fmt(d.s) + '  ' + (d.ps >= 100 ? yoyText(d.s, d.ps) : 'new'));
     gg.append('rect').attr('width', W).attr('height', rh).attr('fill', 'transparent').style('cursor', 'pointer')
-      .on('mousemove', (ev, d) => showTip(el, tip, ev, [[d.key], ['Sessions 2026', fmt(d.s)], ['Sessions 2025', fmt(d.ps)], ['Conversions 2026', fmt(d.c)], ['Conversions 2025', fmt(d.pc)], ['Conv. rate', pct2(d.s ? d.c / d.s : 0)]]))
+      .on('mousemove', (ev, d) => showTip(el, tip, ev, [[d.key], ['Sessions (this period)', fmt(d.s)], ['Sessions (last year)', fmt(d.ps)], ['Conversions (this period)', fmt(d.c)], ['Conversions (last year)', fmt(d.pc)], ['Conv. rate', pct2(d.s ? d.c / d.s : 0)]]))
       .on('mouseleave', () => { tip.hidden = true; }).on('click', (ev, d) => set('dest', state.dest === d.key ? '' : d.key));
   }
 
@@ -434,7 +436,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     });
     const data = [...g.values()].filter((o) => o.tot >= 10).sort((a, b) => b.tot - a.tot);
     const head = t.createTHead().insertRow();
-    ['Page', 'Market', ...LAUNCH.map(mLabel), 'Sessions (Jun–Nov)', 'Conv.', 'Conv. rate', 'vs benchmark'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; th.style.cursor = 'default'; if (i > 1) th.className = 'n'; head.append(th); });
+    ['Page', 'Market', ...LAUNCH.map(mLabel), 'Sessions (' + D.current.label + ')', 'Conv.', 'Conv. rate', 'vs benchmark'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; th.style.cursor = 'default'; if (i > 1) th.className = 'n'; head.append(th); });
     const tb = t.createTBody();
     if (!data.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = LAUNCH.length + 6; td.className = 'empty'; td.textContent = 'No new destination pages match these filters.'; return; }
     const max = d3.max(data, (o) => d3.max(LAUNCH, (m) => o.mon[m])) || 1;
@@ -497,7 +499,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
       });
       const v = tr.insertCell(); v.className = 'n'; v.textContent = fmt(d3.sum(rr, (r) => r.views)); v.style.fontWeight = 600;
     });
-    $('ro-src').textContent = 'Source: ' + (D.rolloutSource || 'Jira') + '; page views from GA4 since each launch date (to 20 Dec). Hover a cell for details.';
+    $('ro-src').textContent = 'Source: ' + (D.rolloutSource || 'Jira') + '; page views from GA4 since each launch date, to ' + d3.utcFormat('%-d %b %Y')(new Date((D.asOf || D.updated) + 'T00:00:00Z')) + '. Hover a cell for details.';
   }
 
   let pageRows = [];
