@@ -95,20 +95,6 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     <ul class="findings" id="findings"></ul>
   </section>
 
-  <section class="panel" id="rollout">
-    <h2>Destination rollout tracker</h2>
-    <p class="sub">Each market's planned destination pages (Jira "Website Destination Launch" tickets) against what GA4 shows since launch. Cell number = page views since the launch date; P1–P3 = franchise priority. Click a cell to open the page.</p>
-    <div class="kpis" id="ro-kpis" style="margin-bottom:14px"></div>
-    <div class="legend">
-      <span><i style="background:var(--good)"></i>Live, getting visits</span>
-      <span><i style="background:var(--bad)"></i>Marked live in Jira, no visits recorded</span>
-      <span><i style="background:var(--c-prev)"></i>Planned, not launched yet</span>
-      <span><i style="background:var(--warn)"></i>Visits, but Jira not marked live</span>
-    </div>
-    <div class="tablewrap tall"><table id="t-roll"></table></div>
-    <p class="sub" style="margin:10px 0 0" id="ro-src"></p>
-  </section>
-
   <div class="filters">
     <label>Market<select id="f-market"></select></label>
     <label>Page type<select id="f-ptype">
@@ -273,7 +259,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     const h = new URLSearchParams(); ['market', 'ptype', 'dest'].forEach((k) => state[k] && h.set(k, state[k]));
     history.replaceState(null, '', h.toString() ? '#' + h : location.pathname);
     inView = R.filter((r) => match(r.p));
-    rollout(); kpis(); drawYoY(); scorecard(); drawDest(); drawMix(); launch(); pagesTable();
+    kpis(); drawYoY(); scorecard(); drawDest(); drawMix(); launch(); pagesTable();
   }
 
   function kpis() {

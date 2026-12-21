@@ -150,7 +150,8 @@ for mkt in J['markets']:
 live = [m for m in J['markets'] if m.get('launched')]
 n_plan = sum(1 for r in rollout if r['launched']); n_live = sum(1 for r in rollout if r['status'] == 'Live')
 n_none = sum(1 for r in rollout if r['status'] == 'No visits yet')
-findings.insert(1, f"Destination rollout: {len(live)} of {len(J['markets'])} markets are marked live in Jira. Of their {n_plan} planned destination pages, {n_live} have recorded visits and {n_none} have none yet, so those should be checked.")
+# Rollout data is kept in data.js but not shown on the page or in the summary.
+_rollout_note = (f"Destination rollout: {len(live)} of {len(J['markets'])} markets are marked live in Jira. Of their {n_plan} planned destination pages, {n_live} have recorded visits and {n_none} have none yet, so those should be checked.")
 
 data = {
     'updated': datetime.date.today().isoformat(), 'asOf': AS_OF.isoformat(),
