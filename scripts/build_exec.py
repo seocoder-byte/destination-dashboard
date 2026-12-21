@@ -4,7 +4,8 @@ from collections import defaultdict
 R = json.load(open('ga/monthly_rows.json'))
 CUR = [f'2026-{m:02d}' for m in range(6, 12)]
 PREV = [f'2025-{m:02d}' for m in range(6, 12)]
-LAUNCH = [f'2026-{m:02d}' for m in range(3, 12)]
+LAUNCH = [f'2026-{m:02d}' for m in range(3, 13)]
+PARTIAL = {'2026-12': 'Dec 1–20'}
 
 pages, pidx, rows = [], {}, []
 for r in R:
@@ -46,11 +47,43 @@ findings = [
     f"Established pages grew sessions {fp(pct(es, es25))} but converted less: {fmt(ec)} conversions against {fmt(ec25)} last year ({fp(pct(ec, ec25))}). UK destination pages alone fell from {fmt(d25['UK'][1])} to {fmt(d26['UK'][1])} conversions.",
     "Biggest falls in sessions: " + ", ".join(f"{k} ({fmt(b)} → {fmt(a)}, {pct(a, b)*100:.0f}%)" for k, a, b in drops) + ".",
 ]
+# ---- Rollout tracker: Jira plan x GA4 page views since launch ----
+J = json.load(open('ga/rollout_jira.json'))
+hub = json.load(open('ga/hubdaily.txt'))
+daily = defaultdict(dict)
+for r in hub['rows']:
+    dt, p = [x['value'] for x in r['dimensionValues']]
+    daily[p.rstrip('/')][f'{dt[:4]}-{dt[4:6]}-{dt[6:]}'] = int(r['metricValues'][0]['value'])
+slug = lambda x: x.lower().replace(' ', '-')
+cur_s = defaultdict(int); cur_c = defaultdict(int)
+for m, i, ss, u, nu, e, fc, er in rows:
+    if m in ('2026-11', '2026-12'):
+        key = pages[i]['page'].replace('https://gostudyin.com', '').rstrip('/')
+        cur_s[key] += ss; cur_c[key] += fc + er
+rollout = []
+for mk in J['markets']:
+    for dest, pri in mk['plan'].items():
+        path = f"/{slug(mk['market'])}/study-in-{slug(dest)}"
+        dd = daily.get(path, {})
+        since = mk['launched'] or '2026-11-15'
+        views = sum(v for d, v in dd.items() if d >= since)
+        first = min((d for d, v in dd.items() if v > 0), default=None)
+        if not mk['launched']: status = 'Visits, not marked live' if views else 'Planned'
+        else: status = 'Live' if views else 'No visits yet'
+        rollout.append({'market': mk['market'], 'destination': dest, 'priority': pri, 'ticket': mk['ticket'], 'launched': mk['launched'],
+                        'status': status, 'views': views, 'first_view': first, 'sessions': cur_s.get(path, 0), 'conversions': cur_c.get(path, 0),
+                        'url': 'https://gostudyin.com' + path + '/'})
+live_mk = [m for m in J['markets'] if m['launched']]
+n_plan = sum(1 for r in rollout if r['launched']); n_live = sum(1 for r in rollout if r['status'] == 'Live'); n_none = sum(1 for r in rollout if r['status'] == 'No visits yet')
+findings.insert(2, f"Destination rollout: {len(live_mk)} of {len(J['markets'])} markets are marked live in Jira (24 Nov – 9 Dec). Of their {n_plan} planned destination pages, {n_live} have recorded visits and {n_none} have none yet, so those should be checked.")
 data = {
     'updated': datetime.date.today().isoformat(),
     'current': {'label': 'Jun–Nov 2026', 'months': CUR},
     'previous': {'label': 'Jun–Nov 2025', 'months': PREV},
     'launchMonths': LAUNCH,
+    'partial': PARTIAL,
+    'rollout': rollout,
+    'rolloutSource': J['source'],
     'pages': pages,
     'cols': ['month', 'page', 'sessions', 'total_users', 'new_users', 'engaged_sessions', 'fc', 'er'],
     'rows': rows,

@@ -69,6 +69,8 @@ td a{color:inherit}
 .st.s{background:color-mix(in srgb,var(--muted) 15%,transparent);color:var(--muted)}
 .st.n{background:color-mix(in srgb,var(--c-new) 18%,transparent);color:var(--c-new)}
 .heat td.h{text-align:right;min-width:54px}
+.ro td.c{text-align:center;min-width:76px;font-weight:600;font-size:12px;cursor:pointer}
+.ro td.c small{display:block;font-weight:500;font-size:10.5px;opacity:.85}
 .empty{color:var(--muted);font-size:12.5px;padding:8px 0}
 details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--fg);font-weight:600}details li{margin:4px 0}
 .foot{font-size:12px;color:var(--muted);text-align:center;padding:8px 0 30px}
@@ -91,6 +93,20 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     <h2>Executive summary</h2>
     <p class="sub">Key findings across all markets for the period.</p>
     <ul class="findings" id="findings"></ul>
+  </section>
+
+  <section class="panel" id="rollout">
+    <h2>Destination rollout tracker</h2>
+    <p class="sub">Each market's planned destination pages (Jira "Website Destination Launch" tickets) against what GA4 shows since launch. Cell number = page views since the launch date; P1–P3 = franchise priority. Click a cell to open the page.</p>
+    <div class="kpis" id="ro-kpis" style="margin-bottom:14px"></div>
+    <div class="legend">
+      <span><i style="background:var(--good)"></i>Live, getting visits</span>
+      <span><i style="background:var(--bad)"></i>Marked live in Jira, no visits recorded</span>
+      <span><i style="background:var(--c-prev)"></i>Planned, not launched yet</span>
+      <span><i style="background:var(--warn)"></i>Visits, but Jira not marked live</span>
+    </div>
+    <div class="tablewrap tall"><table id="t-roll"></table></div>
+    <p class="sub" style="margin:10px 0 0" id="ro-src"></p>
   </section>
 
   <div class="filters">
@@ -144,7 +160,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     </section>
     <section class="panel" id="mix">
       <h2>New vs established pages</h2>
-      <p class="sub">Monthly sessions in 2026 by page type (all destination pages in view).</p>
+      <p class="sub">Monthly sessions in 2026 by page type (all destination pages in view). December is 1–20 Dec only.</p>
       <div class="legend"><span><i style="background:var(--c-new)"></i>New destination pages</span><span><i style="background:var(--c-est)"></i>Established pages</span></div>
       <div class="chart" id="c-mix"></div>
     </section>
@@ -152,7 +168,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
 
   <section class="panel" id="launch">
     <h2>New destination page launch tracker</h2>
-    <p class="sub">Monthly sessions for each new destination page since launch (Mar–Nov 2026), with conversions over the reporting period. Darker cells mean more sessions. Benchmark: established pages convert at <b id="bench"></b> in the same view.</p>
+    <p class="sub">Monthly sessions that started on each new destination page since launch (Mar 2026 – 20 Dec 2026; December is month to date), with conversions over the reporting period. Darker cells mean more sessions. Benchmark: established pages convert at <b id="bench"></b> in the same view.</p>
     <div class="tablewrap tall"><table class="heat" id="t-launch"></table></div>
   </section>
 
@@ -191,7 +207,8 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
   const $ = (id) => document.getElementById(id);
   const CUR = D.current.months, PREV = D.previous.months, LAUNCH = D.launchMonths;
   const curSet = new Set(CUR), prevSet = new Set(PREV);
-  const mLabel = (m) => d3.utcFormat('%b')(new Date(m + '-01T00:00:00Z'));
+  const PARTIAL = D.partial || {};
+  const mLabel = (m) => PARTIAL[m] || d3.utcFormat('%b')(new Date(m + '-01T00:00:00Z'));
   const mLong = (m) => d3.utcFormat('%B %Y')(new Date(m + '-01T00:00:00Z'));
   const state = { market: '', ptype: '', dest: '', yoyMetric: 'sessions', sort: { score: { f: 's', dir: -1 }, pages: { f: 'sessions', dir: -1 } } };
   new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (['market', 'ptype', 'dest'].includes(k)) state[k] = v; });
@@ -254,7 +271,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
     const h = new URLSearchParams(); ['market', 'ptype', 'dest'].forEach((k) => state[k] && h.set(k, state[k]));
     history.replaceState(null, '', h.toString() ? '#' + h : location.pathname);
     inView = R.filter((r) => match(r.p));
-    kpis(); drawYoY(); scorecard(); drawDest(); drawMix(); launch(); pagesTable();
+    rollout(); kpis(); drawYoY(); scorecard(); drawDest(); drawMix(); launch(); pagesTable();
   }
 
   function kpis() {
@@ -385,7 +402,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
   function drawMix() {
     const el = $('c-mix'); el.replaceChildren();
     const rows = R.filter((r) => match(r.p, 'ptype'));
-    const months = LAUNCH.filter((m) => m <= CUR[CUR.length - 1]);
+    const months = LAUNCH;
     const data = months.map((m) => { const mm = rows.filter((r) => r.month === m); return { m, n: d3.sum(mm.filter((r) => r.p.page_type === NEW), (r) => r.s), e: d3.sum(mm.filter((r) => r.p.page_type !== NEW), (r) => r.s) }; });
     if (!d3.sum(data, (d) => d.n + d.e)) return empty(el, 'No sessions in view.');
     const W = el.clientWidth || 500, H = 260, m = { t: 12, r: 8, b: 26, l: 46 };
@@ -415,7 +432,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
       if (curSet.has(r.month)) { o.s += r.s; o.c += r.c; }
       o.tot += r.s; g.set(r.pi, o);
     });
-    const data = [...g.values()].filter((o) => o.tot >= 20).sort((a, b) => b.tot - a.tot);
+    const data = [...g.values()].filter((o) => o.tot >= 10).sort((a, b) => b.tot - a.tot);
     const head = t.createTHead().insertRow();
     ['Page', 'Market', ...LAUNCH.map(mLabel), 'Sessions (Jun–Nov)', 'Conv.', 'Conv. rate', 'vs benchmark'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; th.style.cursor = 'default'; if (i > 1) th.className = 'n'; head.append(th); });
     const tb = t.createTBody();
@@ -437,6 +454,50 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
       if (o.s < 100) { vb.textContent = 'low volume'; vb.classList.add('flat'); }
       else { const d = cr - bench; vb.textContent = (d >= 0 ? '+' : '−') + Math.abs(d * 100).toFixed(2) + ' pts'; vb.classList.add(d >= 0 ? 'up' : 'down'); vb.style.fontWeight = 600; }
     });
+  }
+
+
+  function rollout() {
+    const RO = D.rollout || [];
+    const sel = RO.filter((r) => (!state.market || r.market === state.market) && (!state.dest || r.destination === state.dest));
+    const cls = { 'Live': '--good', 'No visits yet': '--bad', 'Planned': '--c-prev', 'Visits, not marked live': '--warn' };
+    const mk = [...new Set(RO.map((r) => r.market))];
+    const liveM = new Set(RO.filter((r) => r.launched).map((r) => r.market));
+    const k = [
+      ['Markets live', `${liveM.size} / ${mk.length}`, 'Jira tickets completed'],
+      ['Pages launched', fmt(sel.filter((r) => r.launched).length), 'Planned pages in live markets'],
+      ['Getting visits', fmt(sel.filter((r) => r.status === 'Live').length), fmt(d3.sum(sel, (r) => r.views)) + ' views since launch'],
+      ['No visits yet', fmt(sel.filter((r) => r.status === 'No visits yet').length), 'Check the page is published'],
+      ['Still planned', fmt(sel.filter((r) => !r.launched).length), 'Pages in markets not launched yet'],
+    ];
+    $('ro-kpis').replaceChildren(...k.map(([t, v, p]) => { const d = document.createElement('div'); d.className = 'kpi';
+      const h = document.createElement('h3'); h.textContent = t; const s = document.createElement('span'); s.className = 'v'; s.textContent = v;
+      const q = document.createElement('div'); q.className = 'p'; q.textContent = p; d.append(h, s, q); return d; }));
+    const dests = ['Germany', 'France', 'Italy', 'Netherlands', 'Spain', 'Singapore', 'Malaysia', 'China', 'South Korea'].filter((d) => RO.some((r) => r.destination === d));
+    RO.forEach((r) => { if (!dests.includes(r.destination)) dests.push(r.destination); });
+    const markets = mk.filter((m) => !state.market || m === state.market);
+    const t = $('t-roll'); t.className = 'ro'; t.replaceChildren();
+    const hr = t.createTHead().insertRow();
+    ['Market', 'Launched', ...dests, 'Views'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; th.style.cursor = 'default'; if (i > 1) th.className = 'n'; hr.append(th); });
+    const tb = t.createTBody();
+    markets.forEach((m) => {
+      const rr = RO.filter((r) => r.market === m); const tr = tb.insertRow();
+      const a = tr.insertCell(); a.textContent = m; a.style.fontWeight = 600;
+      const l = tr.insertCell(); l.textContent = rr[0].launched ? d3.utcFormat('%-d %b')(new Date(rr[0].launched + 'T00:00:00Z')) : 'Not yet'; if (!rr[0].launched) l.className = 'flat';
+      dests.forEach((d) => {
+        const td = tr.insertCell(); const r = rr.find((x) => x.destination === d);
+        if (!r || (state.dest && d !== state.dest)) { td.textContent = ''; return; }
+        td.className = 'c';
+        const c = css(cls[r.status]);
+        td.style.background = `color-mix(in srgb, ${c} 22%, transparent)`; td.style.color = c;
+        td.textContent = r.status === 'Planned' ? r.priority : fmt(r.views);
+        const sm = document.createElement('small'); sm.textContent = r.status === 'Planned' ? 'planned' : r.priority; td.append(sm);
+        td.title = `${m} → ${d}\n${r.status}\nPriority ${r.priority} · ${r.ticket}\nViews since launch: ${fmt(r.views)}\nFirst view: ${r.first_view || '—'}\nSessions landing (Nov–Dec): ${fmt(r.sessions)} · Conversions: ${fmt(r.conversions)}`;
+        td.onclick = () => window.open(r.url, '_blank', 'noopener');
+      });
+      const v = tr.insertCell(); v.className = 'n'; v.textContent = fmt(d3.sum(rr, (r) => r.views)); v.style.fontWeight = 600;
+    });
+    $('ro-src').textContent = 'Source: ' + (D.rolloutSource || 'Jira') + '; page views from GA4 since each launch date (to 20 Dec). Hover a cell for details.';
   }
 
   let pageRows = [];

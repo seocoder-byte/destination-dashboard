@@ -1,0 +1,23 @@
+{"source":"Jira 'Website Destination Launch' tickets (WH project), read 21 Dec 2026",
+"markets":[
+{"market":"Nepal","ticket":"WH-117","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","France":"P1","Italy":"P1","Netherlands":"P1","Singapore":"P1","Malaysia":"P2","China":"P2"}},
+{"market":"UAE","ticket":"WH-118","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","France":"P1","Italy":"P1","Netherlands":"P1","Spain":"P1","Malaysia":"P2","Singapore":"P2","China":"P2","South Korea":"P2"}},
+{"market":"Pakistan","ticket":"WH-119","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","France":"P1","Italy":"P1","Malaysia":"P1","Netherlands":"P2","Spain":"P2","Singapore":"P2","China":"P2","South Korea":"P2"}},
+{"market":"Nigeria","ticket":"WH-120","status":"Completed","launched":"2026-11-24","plan":{"China":"P1","Germany":"P2","Spain":"P2","Italy":"P3","Netherlands":"P3"}},
+{"market":"Turkey","ticket":"WH-121","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","Italy":"P1","Spain":"P1"}},
+{"market":"China","ticket":"WH-122","status":"Completed","launched":"2026-11-24","plan":{"Malaysia":"P1","Singapore":"P1","China":"P1"}},
+{"market":"Qatar","ticket":"WH-123","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1"}},
+{"market":"Kazakhstan","ticket":"WH-125","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","China":"P1","South Korea":"P1","Netherlands":"P2","Italy":"P2","Malaysia":"P2","France":"P3","Spain":"P3","Singapore":"P3"}},
+{"market":"Morocco","ticket":"WH-127","status":"Completed","launched":"2026-11-24","plan":{"France":"P1","Spain":"P1","Germany":"P2","Italy":"P2","Netherlands":"P2","China":"P3"}},
+{"market":"Taiwan","ticket":"WH-128","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","France":"P1","Netherlands":"P1","Singapore":"P1","Italy":"P2","Malaysia":"P2","China":"P2","South Korea":"P2"}},
+{"market":"Vietnam","ticket":"WH-129","status":"Completed","launched":"2026-11-24","plan":{"France":"P1","Malaysia":"P1","Singapore":"P1"}},
+{"market":"Laos","ticket":"WH-130","status":"Completed","launched":"2026-11-24","plan":{"France":"P1","Malaysia":"P1","Singapore":"P1"}},
+{"market":"Colombia","ticket":"WH-131","status":"Completed","launched":"2026-11-24","plan":{"Germany":"P1","France":"P1","Spain":"P1","Italy":"P2","Netherlands":"P2","Malaysia":"P3","Singapore":"P3","China":"P3","South Korea":"P3"}},
+{"market":"Azerbaijan","ticket":"WH-126","status":"Completed","launched":"2026-11-26","plan":{"Germany":"P1","Italy":"P1","Spain":"P1"}},
+{"market":"Uzbekistan","ticket":"WH-124","status":"Completed","launched":"2026-12-07","plan":{"Germany":"P1","China":"P1","South Korea":"P1","Netherlands":"P2","Italy":"P2","Malaysia":"P2","France":"P3","Spain":"P3","Singapore":"P3"}},
+{"market":"Saudi Arabia","ticket":"WH-132","status":"Completed","launched":"2026-12-07","plan":{"Italy":"P2","Malaysia":"P2","Spain":"P3","Singapore":"P3"}},
+{"market":"Ghana","ticket":"WH-134","status":"Completed","launched":"2026-12-07","plan":{"Germany":"P1"}},
+{"market":"Sri Lanka","ticket":"WH-234","status":"Completed","launched":"2026-12-09","plan":{"Germany":"P1","France":"P1","Italy":"P1","Netherlands":"P1","Spain":"P1","China":"P1"}},
+{"market":"Hong Kong","ticket":"WH-180","status":"Not started","launched":null,"plan":{"Singapore":"P1","Malaysia":"P2","China":"P2","South Korea":"P2","Germany":"P3","France":"P3","Italy":"P3","Netherlands":"P3","Spain":"P3"}},
+{"market":"Cyprus","ticket":"WH-148","status":"Not started","launched":null,"plan":{"Spain":"P2","Italy":"P3"}}
+]}
