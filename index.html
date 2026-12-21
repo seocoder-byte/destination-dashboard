@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Destination Pages Performance · Executive Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="data.js"></script>
+<script src="data.js?v=2026-12-20"></script>
 <style>
 :root{--fg:#1d2433;--muted:#5d6675;--bg:#f6f7f9;--panel:#fff;--line:#e2e5ea;--grid:#eceef2;
   --c-cur:#1f4e8c;--c-prev:#a9b6c9;--c-new:#e07b39;--c-est:#1f4e8c;--good:#1a7f4b;--bad:#c0392b;--warn:#b7791f;--radius:12px;--navy:#14213d}
@@ -85,7 +85,7 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
 <header class="hero"><div class="in">
   <div class="eyebrow">gostudyin.com · Destination pages</div>
   <h1>Destination Pages Performance</h1>
-  <div class="meta"><span id="m-cur"></span> vs <span id="m-prev"></span> (year over year) · Google Analytics 4 · Data to <span id="m-asof"></span> · updated <span id="m-upd"></span></div>
+  <div class="meta">Comparing <span id="m-cur"></span> with <span id="m-prev"></span> (complete months) · Google Analytics 4 · Data up to <span id="m-asof"></span></div>
 </div></header>
 
 <div class="wrap">
@@ -207,8 +207,8 @@ details{font-size:12.5px;color:var(--muted)}summary{cursor:pointer;color:var(--f
   $('m-cur').textContent = D.current.label; $('m-prev').textContent = D.previous.label;
   $('lg-cur').textContent = D.current.label.split(' ').pop(); $('lg-prev').textContent = D.previous.label.split(' ').pop();
   const upd = d3.utcFormat('%-d %B %Y')(new Date(D.updated + 'T00:00:00Z'));
-  $('m-upd').textContent = upd; $('f-upd').textContent = upd;
-  $('m-asof').textContent = d3.utcFormat('%-d %B %Y')(new Date((D.asOf || D.updated) + 'T00:00:00Z'));
+  $('f-upd').textContent = upd;
+  $('m-asof').textContent = D.asOf ? d3.utcFormat('%-d %B %Y')(new Date(D.asOf + 'T00:00:00Z')) : '—';
   $('findings').replaceChildren(...D.findings.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
 
   // filter options

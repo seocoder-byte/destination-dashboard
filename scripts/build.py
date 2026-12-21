@@ -178,6 +178,11 @@ with open('destination_pages.csv', 'w', newline='') as fh:
         w.writerow([p['market'], p['destination'], p['page_type'], p['page'], v['sessions_cur'], v['sessions_prev'], v['users_cur'], v['new_users_cur'],
                     v['engaged_cur'], v['fc_cur'], v['er_cur'], v['fc_cur'] + v['er_cur'], v['fc_prev'] + v['er_prev']])
 
+# Point index.html at this data version so browsers don't show a cached data.js.
+import re as _re
+_ix = open('index.html').read()
+open('index.html', 'w').write(_re.sub(r'data\.js(\?v=[^"]*)?"', f'data.js?v={AS_OF.isoformat()}"', _ix, count=1))
+
 print('Periods:', lab(CUR), 'vs', lab(PREV), '| launch months', LAUNCH[0], '→', LAUNCH[-1], PARTIAL or '')
 print('Rows', len(rows), 'pages', len(pages), '| detected new destinations:', detected or 'none')
 print('Rollout:', len(live), 'markets live;', n_live, 'pages with visits;', n_none, 'with none')

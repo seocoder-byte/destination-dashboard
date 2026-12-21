@@ -63,7 +63,7 @@ For each ticket: market = middle part of the summary ("P1 | Nepal | Website Dest
 python3 scripts/build.py --as-of AS_OF
 ```
 
-Check the printed periods and findings make sense (no zero totals, no wildly changed totals for months that were already complete). Open `index.html` locally if a browser is available. Then commit `data.js`, `destination_pages.csv` and `data/rollout_jira.json` and push to `main`.
+Check the printed periods and findings make sense (no zero totals, no wildly changed totals for months that were already complete). Open `index.html` locally if a browser is available. Then commit `data.js`, `index.html` (the build updates its `data.js?v=` version so browsers fetch the new data), `destination_pages.csv` and `data/rollout_jira.json` and push to `main`.
 
 ## 4. Report
 
